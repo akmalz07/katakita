@@ -51,7 +51,7 @@ nav.links a:hover{background:#fff;box-shadow:0 0 0 1.5px var(--ink)}
 .stat span{font-size:13px;color:var(--soft)}
 
 /* morph card */
-.morph{background:var(--ink);color:#fff;border-radius:28px;padding:26px;position:relative;box-shadow:10px 10px 0 var(--violet);min-height:330px;overflow:hidden}
+.morph{background:var(--ink);color:#fff;border-radius:28px;padding:26px;position:relative;box-shadow:10px 10px 0 var(--violet);overflow:hidden}
 .morph .lbl{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--lime);font-weight:700}
 .morph .steps{margin-top:16px;display:flex;flex-direction:column;gap:10px}
 .mstep{display:flex;align-items:center;gap:12px;opacity:0;transform:translateX(-20px);transition:all .5s}
@@ -60,7 +60,8 @@ nav.links a:hover{background:#fff;box-shadow:0 0 0 1.5px var(--ink)}
 .mstep .l{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;color:var(--ink)}
 .mstep.final .w{color:var(--lime);font-size:clamp(34px,4.6vw,50px)}
 .morph .arrow{color:#8f88b8;font-size:13px;margin-left:6px}
-.morph .foot{position:absolute;bottom:18px;left:26px;right:26px;font-size:13px;color:#b8b2d9;display:flex;justify-content:space-between;align-items:center}
+.morph .foot{margin-top:22px;gap:10px;flex-wrap:wrap;font-size:13px;color:#b8b2d9;display:flex;justify-content:space-between;align-items:center}
+.morph .foot .mopen{background:transparent;border:1.5px solid #fff;color:#fff}
 .morph .foot button{background:var(--lime);border:0;border-radius:999px;padding:6px 14px;font-weight:700;color:var(--ink)}
 .sticker-float{position:absolute;font-size:40px;animation:bob 5s ease-in-out infinite;pointer-events:none}
 @keyframes bob{50%{transform:translateY(-12px) rotate(10deg)}}
@@ -74,7 +75,7 @@ section{padding:50px 0}
 /* story */
 .story{position:relative;display:grid;grid-template-columns:240px 1fr;gap:30px}
 .yearbox{position:sticky;top:90px;height:max-content}
-.yearbox .yr{font-family:Unbounded;font-weight:900;font-size:34px;line-height:1.05;transition:color .4s;overflow-wrap:anywhere}
+.yearbox .yr{font-family:Unbounded;font-weight:900;font-size:28px;line-height:1.1;transition:color .4s}
 .yearbox .era{font-weight:700;margin-top:6px;font-size:15px}
 .yearbox .bar{height:8px;border-radius:99px;background:#fff;border:1.5px solid var(--ink);margin-top:16px;overflow:hidden}
 .yearbox .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--violet),var(--pink),var(--orange),var(--lime));transition:width .3s}
@@ -157,7 +158,18 @@ section{padding:50px 0}
 .stamps{display:flex;flex-direction:column;gap:0;margin:6px 0 12px}
 .stamp{display:flex;gap:14px;align-items:center;opacity:0;animation:stamp .45s forwards}
 @keyframes stamp{from{opacity:0;transform:scale(1.6) rotate(-8deg)}to{opacity:1;transform:none}}
-.stamp .seal{flex:none;width:86px;height:86px;border-radius:50%;border:3px dashed;display:grid;place-items:center;text-align:center;font:800 11px/1.1 Unbounded;transform:rotate(-8deg);padding:6px}
+.stamp .seal{flex:none;width:92px;height:92px;border-radius:50%;border:3px dashed;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:Unbounded;font-weight:800;line-height:1.1;transform:rotate(-8deg);padding:8px;overflow:hidden;word-break:break-word}
+.stamp .seal .sl{font:700 10px "DM Sans";text-transform:none;margin-bottom:3px;opacity:.85}
+.stamp .info .step{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--violet)}
+.pass .phm{color:#d8d3f0;font-size:14px;margin-top:2px}
+.howto{background:#f1ecff;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:8px}
+.tale{background:#fff;border:1.5px solid var(--ink);border-radius:14px;padding:12px 14px;font-size:15px;margin:4px 0 12px}
+.guide{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+.guide div{background:#fff;border:1.5px solid var(--ink);border-radius:18px;padding:16px}
+.guide b{font-family:Unbounded;font-size:15px;display:block;margin:6px 0 4px}
+.guide span{font-size:30px}
+.guide p{margin:0;font-size:14.5px;color:var(--soft)}
+@media (max-width:900px){.guide{grid-template-columns:1fr}}
 .stamp .info b{font-family:Unbounded;font-size:20px}
 .stamp .info div{font-size:14px;color:var(--soft)}
 .stamp-arrow{margin-left:38px;height:22px;border-left:3px dotted var(--ink)}
@@ -208,10 +220,15 @@ footer{padding:40px 0 60px;color:var(--soft);font-size:14px;text-align:center}
       <div class="stat"><b id="sLangs">0</b><span>bahasa sumber</span></div>
       <div class="stat"><b>~1 / 3</b><span>kata asas ialah pinjaman<a class="sup" href="#src-wold">1</a></span></div>
     </div>
+    <div class="guide">
+      <div><span>👆</span><b>1. Tekan satu kata</b><p>Dalam cerita, peta, pokok kata atau kuiz, setiap butang kata boleh ditekan.</p></div>
+      <div><span>🛂</span><b>2. Passport terbuka</b><p>Setiap cop ialah satu bahasa yang kata itu lalui: tempat ia bermula dan tempat ia singgah.</p></div>
+      <div><span>🛬</span><b>3. Cop terakhir: Melayu</b><p>Cop ungu ialah bila kata itu sampai ke bahasa kita, dengan link bukti dari WOLD dan PRPM.</p></div>
+    </div>
   </div>
   <div class="morph" id="morph">
     <span class="sticker-float" style="top:14px;right:20px">✈️</span>
-    <div class="lbl">Perjalanan sebuah kata</div>
+    <div class="lbl">Contoh Passport Kata: baca dari atas ke bawah</div>
     <div class="steps" id="mSteps"></div>
     <div class="foot"><span id="mNote"></span><button id="mNext">Kata lain ↻</button></div>
   </div>
@@ -340,7 +357,7 @@ const LANG={
  "Khmer":{c:"#00bbf9",fam:"Austroasia",at:[13.4,103.9],home:"Kemboja"}
 };
 const EXTRA={"Ibrani":"#a0a0c0","Yunani":"#a0a0c0","Perancis Lama":"#a0a0c0","Jawa Kuno":"#a0a0c0","Kreol Portugis Batavia":"#a0a0c0","Polinesia":"#a0a0c0"};
-const col=l=>(LANG[l]&&LANG[l].c)||EXTRA[l]||"#ccc";
+const col=l=>{l=String(l).split(" / ")[0];return (LANG[l]&&LANG[l].c)||EXTRA[l]||"#8a84a8";};
 const AGE={"Prehistorical":"Prasejarah (sebelum ~500 M)","Early Malay":"Melayu Awal (~500 M hingga 1700-an)","Modern":"Moden (1700-an ke atas)"};
 const BOR={1:"pasti pinjaman",2:"mungkin besar pinjaman",3:"mungkin pinjaman",5:"kata asli, tiada bukti pinjaman"};
 const byW={}; WORDS.forEach(w=>byW[w.w]=w);
@@ -409,10 +426,10 @@ function morph(){
   mTimers.forEach(clearTimeout); mTimers=[];
   const w=byW[MORPH[mi%MORPH.length]];
   const st=chainOf(w);
-  let h=st.map(s=>`<div class="mstep"><span class="w">${esc(s.w)}</span><span class="l" style="background:${col(s.l)}">${esc(s.l)}</span></div>`).join('<div class="mstep"><span class="arrow">↓</span></div>');
-  h+=`<div class="mstep"><span class="arrow">↓</span></div><div class="mstep final"><span class="w">${w.e} ${esc(w.w)}</span></div>`;
+  let h=st.map((s,i)=>`<div class="mstep"><span class="w">${esc(s.w)}</span><span class="l" style="background:${col(s.l)}">${i?"singgah":"mula"} · ${esc(s.l)}</span></div>`).join('<div class="mstep"><span class="arrow">↓</span></div>');
+  h+=`<div class="mstep"><span class="arrow">↓</span></div><div class="mstep final"><span class="w">${w.e} ${esc(w.w)}</span><span class="l" style="background:#c6f432">tiba · Melayu</span></div>`;
   $("#mSteps").innerHTML=h;
-  $("#mNote").textContent="Tekan kata akhir untuk passport penuh";
+  $("#mNote").innerHTML=`<button class="mopen" data-pass="${esc(w.w)}">🛂 Buka passport ${esc(w.w)}</button>`;
   [...$("#mSteps").children].forEach((el,i)=>mTimers.push(setTimeout(()=>el.classList.add("show"),250+i*320)));
   $("#mSteps").lastElementChild.style.cursor="pointer";
   $("#mSteps").lastElementChild.onclick=()=>openPass(w.w);
@@ -445,30 +462,38 @@ function setYear(i){
 }
 
 /* ---------- passport ---------- */
+function story(w){
+  const st=w.c;
+  if(!st.length) return `<b>${esc(w.w)}</b> ialah kata asli Melayu. Ia tak datang dari mana-mana bahasa lain, tapi diwarisi terus dari nenek moyang Austronesia beribu tahun dulu.`;
+  let t=`<b>${esc(w.w)}</b> bermula dalam bahasa <b>${esc(st[0].l)}</b> sebagai <i>${esc(st[0].w)}</i>`;
+  st.slice(1).forEach(s=>{t+=`, kemudian singgah dalam bahasa <b>${esc(s.l)}</b> jadi <i>${esc(s.w)}</i>`;});
+  return t+`, dan akhirnya sampai ke bahasa Melayu jadi <b>${esc(w.w)}</b>.`;
+}
+function seal(l,c,label){const n=l.length;const fs=n>16?8:n>10?9.5:11;return `<div class="seal" style="border-color:${c};color:${c};font-size:${fs}px">${label?`<span class="sl">${label}</span>`:""}${esc(l.toUpperCase())}</div>`;}
 function openPass(word){
   const w=byW[word]; if(!w) return;
   const st=w.c;
   let stamps="";
   if(!st.length){
-    stamps=`<div class="stamp"><div class="seal" style="border-color:#7aa300;color:#4d6600">AUSTRO-<br>NESIA<br>🏠</div><div class="info"><b>${esc(w.w)}</b><div>Kata asli. Diwarisi terus dari nenek moyang Austronesia, bukan dipinjam.</div></div></div>`;
+    stamps=`<div class="stamp">${seal("Austronesia","#5c7c00","🏠 asli")}<div class="info"><div class="step">Kata asli</div><b>${esc(w.w)}</b><div>Tak dipinjam. Warisan nenek moyang Austronesia.</div></div></div>`;
   } else {
-    const parts=[]; let seenImm=false;
+    const parts=[];
     st.forEach((s,i)=>{
-      const alt = s.r==="i" && seenImm;
-      if(s.r==="i") seenImm=true;
-      parts.push((i?`<div class="stamp-arrow" ${alt?'style="border-left-style:dashed"':""}></div>`:"")+
-       `<div class="stamp" style="animation-delay:${i*.35}s"><div class="seal" style="border-color:${col(s.l)};color:${col(s.l)}">${esc(s.l.toUpperCase())}</div>
-        <div class="info">${alt?'<div><b style="font-size:13px">atau terus dari</b></div>':""}<b>${esc(s.w)}</b><div>maksud asal: <i>${esc(s.m)}</i></div></div></div>`);
+      parts.push((i?`<div class="stamp-arrow"></div>`:"")+
+       `<div class="stamp" style="animation-delay:${i*.35}s">${seal(s.l,col(s.l),i===0?"🛫 mula":"✈️ singgah")}
+        <div class="info"><div class="step">${i===0?"Cop 1 · Bermula di sini":"Cop "+(i+1)+" · Singgah di sini"}</div><b>${esc(s.w)}</b><div>dalam bahasa ${esc(s.l)}</div></div></div>`);
     });
-    parts.push(`<div class="stamp-arrow"></div><div class="stamp" style="animation-delay:${st.length*.35}s"><div class="seal" style="border-color:var(--violet);color:var(--violet)">TIBA DI<br>ALAM<br>MELAYU</div><div class="info"><b>${w.e} ${esc(w.w)}</b><div>${esc(AGE[w.a]||w.a)}</div></div></div>`);
+    parts.push(`<div class="stamp-arrow"></div><div class="stamp" style="animation-delay:${st.length*.35}s">${seal("Bahasa Melayu","#7c4dff","🛬 tiba")}<div class="info"><div class="step">Cop ${st.length+1} · Sampai!</div><b>${w.e} ${esc(w.w)}</b><div>maksud: ${esc(w.g)}</div></div></div>`);
     stamps=parts.join("");
   }
   $("#pass").innerHTML=`<button class="x" aria-label="Tutup">✕</button>
-   <div class="ph"><span class="e">${w.e}</span><div><small>Passport Kata · KataKita</small><h3>${esc(w.w)}</h3></div></div>
+   <div class="ph"><span class="e">${w.e}</span><div><small>Passport Kata</small><h3>${esc(w.w)}</h3><div class="phm">maksud: ${esc(w.g)}</div></div></div>
    <div class="body">
-    <div><span class="badge" style="background:${col(w.o)}">${esc(w.o==="Austronesia"?"Kata asli Austronesia":"Asal: "+w.o)}</span><span class="badge">${esc(AGE[w.a]||w.a)}</span><span class="badge">${esc(BOR[w.b]||"")}</span></div>
+    <div class="howto">🛂 Baca dari atas ke bawah. Setiap cop ialah satu bahasa yang kata ini lalui sebelum sampai ke bahasa Melayu.</div>
     <div class="stamps">${stamps}</div>
-    <div class="note">Maksud (WOLD): "${esc(w.g)}". Sumber: <a href="https://wold.clld.org/word/${w.id}" target="_blank" rel="noopener">entri WOLD untuk kata ini ↗</a>${S("wold")}. Semak makna semasa di <a href="https://prpm.dbp.gov.my/Cari1?keyword=${encodeURIComponent(w.w)}" target="_blank" rel="noopener">PRPM DBP ↗</a></div>
+    <div class="tale">${story(w)}</div>
+    <div><span class="badge" style="background:${col(w.o)}">${esc(w.o==="Austronesia"?"Kata asli":"Asal utama: "+w.o)}</span><span class="badge">🕰️ ${esc(AGE[w.a]||w.a)}</span><span class="badge">🔍 ${esc(BOR[w.b]||"")}</span></div>
+    <div class="note">Bukti: <a href="https://wold.clld.org/word/${w.id}" target="_blank" rel="noopener">entri kata ini dalam World Loanword Database ↗</a>${S("wold")} · <a href="https://prpm.dbp.gov.my/Cari1?keyword=${encodeURIComponent(w.w)}" target="_blank" rel="noopener">semak di PRPM DBP ↗</a></div>
    </div>`;
   $("#modal").classList.add("open");
   $("#pass .x").onclick=closePass;
@@ -569,7 +594,7 @@ $("#qOpts").addEventListener("click",e=>{
   if(ok){score++;streak++;best=Math.max(best,streak);localStorage.setItem("kk_best",best);}
   else{b.classList.add("no");streak=0;}
   $("#qScore").textContent=score; $("#qStreak").textContent=streak; $("#qBest").textContent=best;
-  const ch=Q.w.c.length?Q.w.c.map(c=>`${c.l} <i>${esc(c.w)}</i>`).join(" → ")+` → <b>${esc(Q.w.w)}</b>`:"kata asli Austronesia";
+  const ch=Q.w.c.length?Q.w.c.map(c=>`${esc(c.l)} <i>${esc(c.w)}</i>`).join(" → ")+` → <b>${esc(Q.w.w)}</b>`:"kata asli Austronesia";
   $("#qFb").innerHTML=(ok?["Padu! 🔥","Betul! 🎉","Power la 💯"][score%3]:"Alamak, bukan tu 😅")+`<br><span style="color:var(--soft)">${ch}</span><br><button class="chip" data-pass="${esc(Q.w.w)}" style="margin-top:8px">🛂 Buka passport</button>`;
 });
 $("#qNext").onclick=newQ;
