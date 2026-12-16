@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KataKita: Passport Kata Melayu</title>
+<meta name="description" content="Dari mana datangnya kata 'kopi', 'kedai' dan 'raja'? Cerita, peta dan pokok asal usul kata Melayu, dengan sumber untuk setiap fakta.">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f0ff; --ink:#14102b; --soft:#5d587a; --card:#fff; --line:#ddd5f5;
+  --lime:#c6f432; --pink:#ff5fa2; --violet:#7c4dff; --cyan:#22d3ee; --orange:#ff8a3d;
+  --r:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "DM Sans",system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3,.disp{font-family:Unbounded,"DM Sans",sans-serif;letter-spacing:-.02em;line-height:1.05}
+a{color:inherit}
+button{font:inherit;cursor:pointer;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.sup{font-size:11px;font-weight:700;background:var(--ink);color:#fff;border-radius:6px;padding:0 5px;margin-left:2px;text-decoration:none;vertical-align:2px}
+.sup:hover{background:var(--pink)}
+
+/* top */
+header.top{position:sticky;top:0;z-index:1000;background:rgba(244,240,255,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;height:62px}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none;font-family:Unbounded;font-weight:900;font-size:19px}
+.logo i{font-style:normal;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--lime);border:2px solid var(--ink);transform:rotate(-6deg);font-size:15px}
+.logo b{color:var(--violet)}
+nav.links{display:flex;gap:2px;margin-left:auto;overflow-x:auto}
+nav.links a{padding:7px 12px;border-radius:999px;text-decoration:none;font-weight:500;font-size:14px;white-space:nowrap}
+nav.links a:hover{background:#fff;box-shadow:0 0 0 1.5px var(--ink)}
+
+/* hero */
+.hero{padding:60px 0 40px;position:relative}
+.hero .grid{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(38px,6vw,76px);margin:0 0 18px;font-weight:900}
+.hero h1 .hl{background:var(--lime);padding:0 .15em;border-radius:.2em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.hero .lead{font-size:clamp(17px,2vw,20px);color:var(--soft);max-width:560px;margin:0 0 26px}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--ink);border-radius:999px;padding:11px 20px;font-weight:700;text-decoration:none;background:#fff;box-shadow:3px 3px 0 var(--ink);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink)}
+.btn.dark{background:var(--ink);color:#fff;box-shadow:3px 3px 0 var(--pink)}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.stat{background:#fff;border:1.5px solid var(--ink);border-radius:16px;padding:12px 16px;min-width:140px}
+.stat b{display:block;font-family:Unbounded;font-size:26px;line-height:1.1}
+.stat span{font-size:13px;color:var(--soft)}
+
+/* morph card */
+.morph{background:var(--ink);color:#fff;border-radius:28px;padding:26px;position:relative;box-shadow:10px 10px 0 var(--violet);min-height:330px;overflow:hidden}
+.morph .lbl{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--lime);font-weight:700}
+.morph .steps{margin-top:16px;display:flex;flex-direction:column;gap:10px}
+.mstep{display:flex;align-items:center;gap:12px;opacity:0;transform:translateX(-20px);transition:all .5s}
+.mstep.show{opacity:1;transform:none}
+.mstep .w{font-family:Unbounded;font-size:clamp(22px,3vw,32px);font-weight:700}
+.mstep .l{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;color:var(--ink)}
+.mstep.final .w{color:var(--lime);font-size:clamp(34px,4.6vw,50px)}
+.morph .arrow{color:#8f88b8;font-size:13px;margin-left:6px}
+.morph .foot{position:absolute;bottom:18px;left:26px;right:26px;font-size:13px;color:#b8b2d9;display:flex;justify-content:space-between;align-items:center}
+.morph .foot button{background:var(--lime);border:0;border-radius:999px;padding:6px 14px;font-weight:700;color:var(--ink)}
+.sticker-float{position:absolute;font-size:40px;animation:bob 5s ease-in-out infinite;pointer-events:none}
+@keyframes bob{50%{transform:translateY(-12px) rotate(10deg)}}
+
+section{padding:50px 0}
+.sec-h{margin-bottom:24px;max-width:720px}
+.kick{display:inline-block;font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;background:var(--ink);color:var(--lime);padding:4px 10px;border-radius:999px;margin-bottom:12px}
+.sec-h h2{font-size:clamp(28px,4.2vw,48px);margin:0 0 10px}
+.sec-h p{color:var(--soft);margin:0;font-size:17px}
+
+/* story */
+.story{position:relative;display:grid;grid-template-columns:240px 1fr;gap:30px}
+.yearbox{position:sticky;top:90px;height:max-content}
+.yearbox .yr{font-family:Unbounded;font-weight:900;font-size:34px;line-height:1.05;transition:color .4s;overflow-wrap:anywhere}
+.yearbox .era{font-weight:700;margin-top:6px;font-size:15px}
+.yearbox .bar{height:8px;border-radius:99px;background:#fff;border:1.5px solid var(--ink);margin-top:16px;overflow:hidden}
+.yearbox .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--violet),var(--pink),var(--orange),var(--lime));transition:width .3s}
+.yearbox .dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.yearbox .dots a{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink);background:#fff;display:block}
+.yearbox .dots a.on{background:var(--ink)}
+.chap{background:#fff;border:2px solid var(--ink);border-radius:var(--r);padding:26px 26px 22px;margin-bottom:28px;position:relative;opacity:.25;transform:translateY(30px) scale(.98);transition:opacity .6s,transform .6s}
+.chap.in{opacity:1;transform:none}
+.chap .num{position:absolute;top:-16px;left:22px;font-family:Unbounded;font-weight:900;font-size:13px;padding:5px 12px;border-radius:999px;border:2px solid var(--ink);color:var(--ink)}
+.chap .when{font-family:Unbounded;font-weight:700;font-size:15px;color:var(--soft);margin-top:6px}
+.chap h3{font-size:clamp(22px,2.6vw,30px);margin:6px 0 10px}
+.chap p{margin:0 0 12px;font-size:16.5px}
+.chap .big{font-size:52px;float:right;margin:-4px 0 6px 14px;line-height:1}
+.chap .words{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;clear:both}
+.wchip{border:1.5px solid var(--ink);background:#fff;border-radius:12px;padding:6px 11px;font-weight:700;display:inline-flex;gap:6px;align-items:center;transition:transform .15s, box-shadow .15s}
+.wchip:hover{transform:translateY(-3px) rotate(-1.5deg);box-shadow:3px 3px 0 var(--ink)}
+.wchip small{font-weight:500;color:var(--soft);font-size:12px}
+.fun{margin-top:14px;background:var(--bg);border-radius:14px;padding:12px 14px;font-size:15px;border:1.5px dashed var(--violet)}
+.fun b{color:var(--violet)}
+
+/* map */
+.map-grid{display:grid;grid-template-columns:1fr 360px;gap:16px}
+#map{height:540px;border-radius:var(--r);border:2px solid var(--ink);overflow:hidden;background:#cfe7f5}
+.panel{background:#fff;border:2px solid var(--ink);border-radius:var(--r);padding:20px;max-height:540px;overflow:auto;box-shadow:6px 6px 0 var(--ink)}
+.panel h3{margin:0 0 4px;font-size:24px}
+.panel .meta{color:var(--soft);font-size:14px;margin-bottom:12px}
+.panel .empty{text-align:center;color:var(--soft);padding:40px 6px}
+.panel .empty div{font-size:54px}
+.lang-pin{width:22px;height:22px;border-radius:50%;border:3px solid var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .2s}
+.lang-pin.sel{transform:scale(1.5)}
+.lang-label{font:700 12px "DM Sans";background:#fff;border:1.5px solid var(--ink);border-radius:8px;padding:1px 6px;white-space:nowrap}
+.route{stroke-dasharray:7 9;animation:flow 1.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-32}}
+.home-pin{font-size:26px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{border:1.5px solid var(--ink);background:#fff;border-radius:999px;padding:6px 13px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.chip .sw{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ink)}
+.chip.on{background:var(--ink);color:#fff}
+
+/* tree */
+.tree-box{background:#fff;border:2px solid var(--ink);border-radius:var(--r);overflow:auto;padding:10px}
+#tree{display:block;min-width:820px}
+#tree .node{cursor:pointer}
+#tree .node rect{stroke:var(--ink);stroke-width:1.5}
+#tree .node text{font:600 13px "DM Sans";pointer-events:none}
+#tree .node:hover rect{filter:brightness(.95)}
+#tree path{fill:none;stroke-width:2.2}
+
+/* quiz */
+.quiz{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.qcard{background:var(--ink);color:#fff;border-radius:28px;padding:30px;text-align:center;position:relative;box-shadow:8px 8px 0 var(--pink)}
+.qcard .qe{font-size:64px;line-height:1}
+.qcard .qw{font-family:Unbounded;font-size:clamp(36px,5vw,56px);font-weight:900;margin:8px 0 4px;color:var(--lime)}
+.qcard .qg{color:#b8b2d9;font-size:14px}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.qopts button{border:2px solid #fff;background:transparent;color:#fff;border-radius:14px;padding:12px;font-weight:700;transition:all .15s}
+.qopts button:hover{background:#fff;color:var(--ink)}
+.qopts button.ok{background:var(--lime);border-color:var(--lime);color:var(--ink)}
+.qopts button.no{background:var(--pink);border-color:var(--pink);color:#fff}
+.qside{background:#fff;border:2px solid var(--ink);border-radius:28px;padding:26px;display:flex;flex-direction:column;gap:14px}
+.qscore{display:flex;gap:12px}
+.qscore div{flex:1;background:var(--bg);border-radius:16px;padding:14px;text-align:center}
+.qscore b{font-family:Unbounded;font-size:30px;display:block}
+.qfb{min-height:90px;font-size:16px}
+.qside .btn{align-self:flex-start}
+
+/* passport modal */
+.modal{position:fixed;inset:0;z-index:2000;background:rgba(20,16,43,.55);display:none;align-items:center;justify-content:center;padding:18px}
+.modal.open{display:flex}
+.pass{background:#fffdf5;border:2.5px solid var(--ink);border-radius:26px;max-width:560px;width:100%;max-height:92vh;overflow:auto;position:relative;box-shadow:10px 10px 0 var(--violet);animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.85) rotate(-2deg);opacity:0}}
+.pass .ph{background:var(--ink);color:#fff;padding:18px 22px;border-radius:22px 22px 0 0;display:flex;align-items:center;gap:14px}
+.pass .ph .e{font-size:46px}
+.pass .ph h3{margin:0;font-size:30px;color:var(--lime)}
+.pass .ph small{color:#b8b2d9;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.pass .x{position:absolute;top:12px;right:14px;background:#fff;border:2px solid var(--ink);width:34px;height:34px;border-radius:50%;font-weight:900}
+.pass .body{padding:20px 22px 22px}
+.stamps{display:flex;flex-direction:column;gap:0;margin:6px 0 12px}
+.stamp{display:flex;gap:14px;align-items:center;opacity:0;animation:stamp .45s forwards}
+@keyframes stamp{from{opacity:0;transform:scale(1.6) rotate(-8deg)}to{opacity:1;transform:none}}
+.stamp .seal{flex:none;width:86px;height:86px;border-radius:50%;border:3px dashed;display:grid;place-items:center;text-align:center;font:800 11px/1.1 Unbounded;transform:rotate(-8deg);padding:6px}
+.stamp .info b{font-family:Unbounded;font-size:20px}
+.stamp .info div{font-size:14px;color:var(--soft)}
+.stamp-arrow{margin-left:38px;height:22px;border-left:3px dotted var(--ink)}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1.5px solid var(--ink);margin:2px 6px 2px 0;background:#fff}
+.pass .note{font-size:12.5px;color:var(--soft);margin-top:12px}
+
+/* sources */
+.srcs{columns:2;column-gap:30px;padding-left:22px;margin:0}
+.srcs li{break-inside:avoid;margin-bottom:12px;font-size:15px}
+.srcs li:target{background:var(--lime);border-radius:8px}
+.srcs .org{color:var(--soft);font-size:13px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+footer{padding:40px 0 60px;color:var(--soft);font-size:14px;text-align:center}
+
+@media (max-width:900px){
+  .hero .grid,.map-grid,.quiz{grid-template-columns:1fr}
+  .story{grid-template-columns:1fr}
+  .yearbox{top:62px;z-index:5;background:rgba(244,240,255,.95);padding:10px 0;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .yearbox .yr{font-size:32px}
+  .yearbox .bar{flex:1;margin:0;min-width:120px}
+  .yearbox .dots{display:none}
+  #map{height:420px}
+  .srcs{columns:1}
+  nav.links{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.chap{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <a class="logo" href="#"><i>Kk</i>Kata<b>Kita</b></a>
+  <nav class="links">
+    <a href="#cerita">📖 Cerita</a><a href="#peta">🗺️ Peta</a><a href="#pokok">🌳 Pokok Kata</a><a href="#kuiz">🎯 Kuiz</a><a href="#sumber">📚 Sumber</a>
+  </nav>
+</div></header>
+
+<section class="hero"><div class="wrap grid">
+  <div>
+    <h1>Setiap kata ada <span class="hl">passport</span> 🛂</h1>
+    <p class="lead">Kopi pernah singgah di Belanda. Kedai dan kapal pula dari bahasa Tamil. Raja pula dari Sanskrit. Jom ikut perjalanan kata-kata Melayu yang kita guna hari-hari, dan tengok dari mana ia datang.</p>
+    <div class="cta">
+      <a class="btn dark" href="#cerita">📖 Mula cerita</a>
+      <a class="btn" href="#kuiz">🎯 Main kuiz</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sWords">0</b><span>kata dengan passport</span></div>
+      <div class="stat"><b id="sLangs">0</b><span>bahasa sumber</span></div>
+      <div class="stat"><b>~1 / 3</b><span>kata asas ialah pinjaman<a class="sup" href="#src-wold">1</a></span></div>
+    </div>
+  </div>
+  <div class="morph" id="morph">
+    <span class="sticker-float" style="top:14px;right:20px">✈️</span>
+    <div class="lbl">Perjalanan sebuah kata</div>
+    <div class="steps" id="mSteps"></div>
+    <div class="foot"><span id="mNote"></span><button id="mNext">Kata lain ↻</button></div>
+  </div>
+</div></section>
+
+<section id="cerita"><div class="wrap">
+  <div class="sec-h">
+    <span class="kick">Bab demi bab</span>
+    <h2>Cerita bahasa kita, dari batu bersurat ke selfie</h2>
+    <p>Skrol ke bawah. Setiap bab ada kata-kata yang lahir pada zaman itu. Tekan mana-mana kata untuk buka passportnya.</p>
+  </div>
+  <div class="story">
+    <aside class="yearbox">
+      <div class="yr" id="yYear">Prasejarah</div>
+      <div class="era" id="yEra">Akar Austronesia</div>
+      <div class="bar"><i id="yBar"></i></div>
+      <div class="dots" id="yDots"></div>
+    </aside>
+    <div id="chapters"></div>
+  </div>
+</div></section>
+
+<section id="peta"><div class="wrap">
+  <div class="sec-h">
+    <span class="kick">Peta laluan</span>
+    <h2>Dari mana kata-kata ini belayar?</h2>
+    <p>Setiap titik ialah tanah asal sebuah bahasa sumber. Garis putus-putus tunjuk perjalanan ke Alam Melayu. Tekan satu titik.</p>
+  </div>
+  <div class="map-grid">
+    <div id="map" aria-label="Peta bahasa sumber"></div>
+    <aside class="panel" id="panel"></aside>
+  </div>
+</div></section>
+
+<section id="pokok"><div class="wrap">
+  <div class="sec-h">
+    <span class="kick">Salasilah</span>
+    <h2>Pokok Kata</h2>
+    <p>Akar: bahasa Melayu, keluarga Austronesia. Dahan: keluarga bahasa yang meminjamkan kata. Pilih satu bahasa untuk tengok daun-daunnya, kemudian tekan satu kata.</p>
+  </div>
+  <div class="chips" id="treeChips"></div>
+  <div class="tree-box"><svg id="tree" role="img" aria-label="Pokok asal usul kata"></svg></div>
+</div></section>
+
+<section id="kuiz"><div class="wrap">
+  <div class="sec-h">
+    <span class="kick">Main jap</span>
+    <h2>Teka asal kata 🎯</h2>
+    <p>Kata ni datang dari bahasa mana? Jawab betul berturut-turut untuk naikkan streak 🔥</p>
+  </div>
+  <div class="quiz">
+    <div class="qcard">
+      <div class="qe" id="qE"></div>
+      <div class="qw" id="qW"></div>
+      <div class="qg" id="qG"></div>
+      <div class="qopts" id="qOpts"></div>
+    </div>
+    <div class="qside">
+      <div class="qscore">
+        <div><b id="qScore">0</b>betul</div>
+        <div><b id="qStreak">0</b>streak 🔥</div>
+        <div><b id="qBest">0</b>terbaik</div>
+      </div>
+      <div class="qfb" id="qFb">Pilih satu jawapan. Lepas jawab, kami tunjuk passport kata tu.</div>
+      <button class="btn dark" id="qNext">Soalan seterusnya →</button>
+      <button class="btn" id="qShare">📋 Salin skor untuk share</button>
+    </div>
+  </div>
+</div></section>
+
+<section id="sumber"><div class="wrap">
+  <div class="sec-h">
+    <span class="kick">Bukti</span>
+    <h2>Sumber rujukan</h2>
+    <p>Semua sumber percuma untuk dibaca. Asal setiap kata diambil dari World Loanword Database (WOLD), dan setiap passport ada pautan terus ke entri WOLD untuk kata itu.</p>
+  </div>
+  <ol class="srcs" id="srcList"></ol>
+  <p style="color:var(--soft);font-size:14px;margin-top:20px">Nota: WOLD merekod kosa kata bahasa Indonesia baku, yang berkongsi kebanyakan kata ini dengan bahasa Melayu Malaysia. KataKita papar ejaan Malaysia (contoh WOLD <i>séhat</i> → <i>sihat</i>, <i>kursi</i> → <i>kerusi</i>, <i>uang</i> → <i>wang</i>). Tahap "pasti / mungkin pinjaman" juga ikut WOLD.</p>
+  <div class="tools">
+    <a class="btn" href="https://prpm.dbp.gov.my/" target="_blank" rel="noopener">🔎 Semak makna kata di PRPM (DBP)</a>
+    <a class="btn" href="https://wold.clld.org/vocabulary/27" target="_blank" rel="noopener">🌐 Buka senarai penuh WOLD</a>
+    <a class="btn" href="https://mcp.anu.edu.au/" target="_blank" rel="noopener">📜 Malay Concordance Project (teks Melayu lama)</a>
+  </div>
+</div></section>
+
+<footer>KataKita · dibina oleh Akmal Zuhair · data kata: WOLD (CC BY) · peta © OpenStreetMap</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="pass" id="pass"></div></div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="data.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- sources ---------- */
+const SOURCES=[
+ {id:"wold",t:"Indonesian vocabulary (World Loanword Database)",org:"Uri Tadmor, 2009. Dlm. Haspelmath & Tadmor (ed.), WOLD. Max Planck Institute for Evolutionary Anthropology. Lesen CC BY.",url:"https://wold.clld.org/vocabulary/27"},
+ {id:"adelaar",t:"Borneo as a Cross-Roads for Comparative Austronesian Linguistics",org:"K. Alexander Adelaar. Dlm. The Austronesians: Historical and Comparative Perspectives. ANU Press (akses terbuka).",url:"https://press-files.anu.edu.au/downloads/press/p69411/html/ch04.html"},
+ {id:"gani",t:"Unveiling Secrets of the Past Through the Passage of Malay Scripts",org:"Mohamed Pitchay Gani Mohamed Abdul Aziz. BiblioAsia 6(2), 2010. National Library Board Singapore.",url:"https://biblioasia.nlb.gov.sg/vol-6/issue-2/jul-2010/malay-script-secret-passage/"},
+ {id:"indic",t:"Indic Transformation: The Sanskritization of Jawa and the Javanization of the Bharata",org:"Bab 15 dlm. The Austronesians: Historical and Comparative Perspectives. ANU Press (akses terbuka).",url:"https://press-files.anu.edu.au/downloads/press/p69411/mobile/ch15s05.html"},
+ {id:"unesco",t:"Batu Bersurat Terengganu (Inscribed Stone of Terengganu)",org:"Suruhanjaya Kebangsaan UNESCO Malaysia. Daftar Memory of the World, 2009.",url:"https://unesco.org.my/unesco-recognition/communication-information/the-memory-of-the-world-international-register/inscribed-stone-of-terengganu"},
+ {id:"gulliver",t:"European Perceptions of Malacca in the Early Modern Period",org:"Katrina Gulliver. BiblioAsia 5(3), 2009. National Library Board Singapore.",url:"https://biblioasia.nlb.gov.sg/vol-5/issue-3/oct-2009/malacca-early-european-modern-period"},
+ {id:"thomaz",t:"The Malaysian Glossary by the Knight Pigafetta",org:"Luís Filipe F. R. Thomaz. Abriu, Universitat de Barcelona (jurnal akses terbuka).",url:"https://revistes.ub.edu/index.php/Abriu/article/view/29074"},
+ {id:"utusan",t:"Rakyat tuai hasil usaha DBP perkukuh bahasa Melayu",org:"Utusan Malaysia, Jun 2024.",url:"https://www.utusan.com.my/gaya/sastera/2024/06/rakyat-tuai-hasil-usaha-dbp-perkukuh-bahasa-melayu/"},
+ {id:"rtm",t:"Bahasa Melayu di pentas antarabangsa, daulatkan bahasa kebangsaan",org:"Berita RTM, Mac 2022.",url:"https://berita.rtm.gov.my/nasional/senarai-berita-nasional/senarai-artikel/bahasa-melayu-di-pentas-antarabangsa-daulatkan-bahasa-kebangsaan/"},
+ {id:"krida",t:"Spelling Reform 1972: A Stage in the Process of Standardisation of Bahasa Indonesia",org:"Harimurti Kridalaksana. Pacific Linguistics, ANU, 1978 (ANU Open Research).",url:"https://openresearch-repository.anu.edu.au/server/api/core/bitstreams/7f0d1df1-1798-482a-8cf2-fe4591e77b2f/content"},
+ {id:"star",t:"It's 'selfie' in Bahasa too: tech-centric words making their way into Kamus Dewan",org:"The Star, 27 Mei 2014.",url:"https://www.thestar.com.my/news/nation/2014/05/27/its-selfie-in-bahasa-too-techcentric-word-among-others-making-way-into-kamus-dewan"}
+];
+const SN={}; SOURCES.forEach((s,i)=>SN[s.id]=i+1);
+const S=id=>`<a class="sup" href="#src-${id}" title="${esc(SOURCES[SN[id]-1].t)}">${SN[id]}</a>`;
+
+/* ---------- languages ---------- */
+const LANG={
+ "Austronesia":{c:"#c6f432",fam:"Austronesia",at:[0.2,110.5],home:"Borneo Barat (tanah asal Melayu yang dicadangkan)",bm:"Kata asli"},
+ "Sanskrit":{c:"#ff8a3d",fam:"Indo-Eropah",at:[25.3,83.0],home:"India Utara"},
+ "Hindi-Urdu":{c:"#ffb703",fam:"Indo-Eropah",at:[28.6,77.2],home:"India Utara"},
+ "Parsi":{c:"#2ec4b6",fam:"Indo-Eropah",at:[29.6,52.5],home:"Iran"},
+ "Portugis":{c:"#ef476f",fam:"Indo-Eropah",at:[38.7,-9.1],home:"Portugal"},
+ "Belanda":{c:"#f77f00",fam:"Indo-Eropah",at:[52.37,4.9],home:"Belanda"},
+ "Inggeris":{c:"#4361ee",fam:"Indo-Eropah",at:[51.5,-0.12],home:"England"},
+ "Tamil":{c:"#e63946",fam:"Dravida",at:[11.0,78.7],home:"India Selatan & Sri Lanka"},
+ "Arab":{c:"#06d6a0",fam:"Afro-Asia",at:[21.4,39.8],home:"Semenanjung Arab"},
+ "Hokkien":{c:"#9b5de5",fam:"Sino-Tibet",at:[24.9,118.6],home:"Fujian, China Selatan"},
+ "Mandarin":{c:"#c77dff",fam:"Sino-Tibet",at:[39.9,116.4],home:"China Utara"},
+ "Khmer":{c:"#00bbf9",fam:"Austroasia",at:[13.4,103.9],home:"Kemboja"}
+};
+const EXTRA={"Ibrani":"#a0a0c0","Yunani":"#a0a0c0","Perancis Lama":"#a0a0c0","Jawa Kuno":"#a0a0c0","Kreol Portugis Batavia":"#a0a0c0","Polinesia":"#a0a0c0"};
+const col=l=>(LANG[l]&&LANG[l].c)||EXTRA[l]||"#ccc";
+const AGE={"Prehistorical":"Prasejarah (sebelum ~500 M)","Early Malay":"Melayu Awal (~500 M hingga 1700-an)","Modern":"Moden (1700-an ke atas)"};
+const BOR={1:"pasti pinjaman",2:"mungkin besar pinjaman",3:"mungkin pinjaman",5:"kata asli, tiada bukti pinjaman"};
+const byW={}; WORDS.forEach(w=>byW[w.w]=w);
+
+/* ---------- chapters ---------- */
+const CH=[
+ {y:"Prasejarah",era:"Akar Austronesia",e:"🌏",c:"#c6f432",h:"Bahasa kita bermula sebagai Austronesia",
+  p:[`Bahasa Melayu ialah ahli keluarga bahasa <b>Austronesia</b>, antara keluarga bahasa terbesar di dunia. Pakar bahasa K. Alexander Adelaar mendapati bahasa-bahasa rumpun Melayu (Malayik) paling pelbagai dan paling "lama" bentuknya di <b>Borneo Barat</b>, jadi tanah asal bahasa Melayu mungkin di sana.${S("adelaar")}`,
+     `Kata-kata paling asas, seperti <i>mata</i>, <i>rumah</i>, <i>ikan</i> dan <i>api</i>, ialah warisan asli ini. WOLD tidak jumpa bukti ia dipinjam.${S("wold")}`],
+  w:["mata","rumah","ikan","langit","api","air","anak","padi","batu"]},
+ {y:"683 M",era:"Srivijaya & Sanskrit",e:"🪨",c:"#ff8a3d",h:"Batu bersurat pertama: Melayu Kuno + Sanskrit",
+  p:[`Batu bersurat <b>Kedukan Bukit</b>, bertarikh <b>683 M</b>, ditulis dalam tulisan Pallava. Ia antara rekod tertua bahasa Melayu.${S("gani")} Batu-batu bersurat Srivijaya zaman ini semuanya dalam bahasa <b>Melayu Kuno</b>.${S("indic")}`,
+     `Pengaruh India membawa ratusan kata <b>Sanskrit</b> pada zaman Melayu Awal: dari <i>raja</i> dan <i>agama</i> hinggalah <i>cinta</i>, <i>warna</i> dan <i>kepala</i>. Malah kata <i>bahasa</i> sendiri asalnya Sanskrit <i>bhāṣā</i>!${S("wold")}`],
+  fun:`<b>Plot twist:</b> <i>semut</i> dan <i>emas</i> pula datang dari bahasa <b>Khmer</b>, jiran kita di Kemboja.${S("wold")}`,
+  w:["bahasa","raja","agama","guru","bumi","cinta","warna","kepala","muka","harga","kerja","setia","bahaya","keluarga","gula","madu","gajah","singa","kuda","kaca","pertama","semut","emas"]},
+ {y:"1300-an",era:"Islam & Jawi",e:"🕌",c:"#06d6a0",h:"Islam tiba, Jawi lahir, kata Arab & Parsi masuk",
+  p:[`<b>Batu Bersurat Terengganu</b> dari abad ke-14 ditulis dalam tulisan <b>Jawi</b>. Ia antara artifak Islam terawal di Asia Tenggara, dan disenaraikan dalam Daftar Memory of the World UNESCO pada 2009.${S("unesco")}`,
+     `Bersama Islam datang kata <b>Arab</b> untuk ilmu, masa dan kehidupan: <i>waktu</i>, <i>dunia</i>, <i>fikir</i>, <i>murid</i>, <i>rakyat</i>, <i>adat</i>. Nama hari pun: <i>Khamis</i> dan <i>Sabtu</i>. Kata <b>Parsi</b> pula: <i>taman</i>, <i>bandar</i>, <i>saudagar</i>, <i>seluar</i>, <i>pinggan</i>.${S("wold")}`],
+  fun:`<b>Kertas</b> lagi jauh perjalanannya: Yunani <i>khártēs</i> (daun papirus) → Arab <i>qirṭās</i> → <i>kertas</i>.${S("wold")}`,
+  w:["waktu","dunia","fikir","murid","rakyat","adat","musim","sebab","umur","akhir","badan","sihat","kerusi","sabun","menara","kertas","Khamis","Sabtu","taman","bandar","saudagar","seluar","pinggan","piring","anggur","pari-pari"]},
+ {y:"Zaman Melaka",era:"Pelabuhan Melaka",e:"⚓",c:"#e63946",h:"Melaka: semua kapal singgah, semua bahasa bercampur",
+  p:[`Melaka menjadi pusat besar perdagangan antara China dan India, tempat pedagang dari pelbagai bangsa bertemu.${S("gulliver")} Bila pedagang bertemu, kata-kata pun bertukar tangan.`,
+     `Dari pedagang <b>Tamil</b> kita dapat <i>kedai</i>, <i>kapal</i>, <i>teman</i> dan <i>nelayan</i>. Dari <b>Hindi-Urdu</b> pula <i>roti</i>, <i>topi</i> dan <i>jam</i>.${S("wold")}`],
+  fun:`<b>Tahu tak?</b> <i>Pasar</i> ada passport dua cop: dari Parsi <i>bāzār</i>, singgah di Tamil <i>pacār</i>, baru sampai kepada kita.${S("wold")}`,
+  w:["kedai","kapal","teman","nelayan","kuil","badai","cuma","pasar","roti","topi","jam","kunci","unta","tembakau","cantik"]},
+ {y:"Melayu Awal & Moden",era:"Kata dari China",e:"🍵",c:"#9b5de5",h:"Secawan teh dari Fujian",
+  p:[`Dari bahasa <b>Hokkien</b> di China Selatan, kita dapat kata yang kita guna setiap hari: <i>teh</i>, <i>teko</i>, <i>cat</i>, dan mungkin juga <i>wang</i>.${S("wold")}`,
+     `<i>Cawan</i> pula dari bahasa Cina <i>cháwǎn</i>, maksudnya "mangkuk teh".${S("wold")}`],
+  w:["teh","teko","cawan","cat","wang"]},
+ {y:"1511",era:"Portugis",e:"⛵",c:"#ef476f",h:"Portugis tawan Melaka, meja & sekolah masuk kamus",
+  p:[`Portugis menawan Melaka pada <b>1511</b>.${S("gulliver")} Pada abad yang sama, Antonio Pigafetta dari ekspedisi pertama mengelilingi dunia mencatat <b>426</b> istilah Melayu, bahasa perantara perdagangan di rantau ini.${S("thomaz")}`,
+     `Dari Portugis kita dapat <i>meja</i> (mesa), <i>sekolah</i> (escola), <i>garpu</i>, <i>keju</i>, <i>mentega</i>, <i>bola</i>, <i>tuala</i>, <i>jendela</i>. Hari <i>Minggu</i> pun dari <i>domingo</i>!${S("wold")}`],
+  w:["meja","sekolah","garpu","keju","mentega","minggu","gereja","kereta","roda","bola","tuala","kemeja","jendela"]},
+ {y:"1641",era:"Belanda",e:"🌷",c:"#f77f00",h:"Belanda ambil alih, duit bertukar tangan",
+  p:[`Belanda menguasai Melaka pada <b>1641</b>.${S("gulliver")} Kata <i>duit</i> asalnya nama sejenis syiling lama Belanda.${S("wold")}`,
+     `<i>Kopi</i> pula sampai melalui Belanda <i>koffie</i>, tetapi asalnya Arab <i>qahwa</i>. <i>Buku</i> datang dari Belanda <i>boek</i> melalui bahasa kreol Portugis di Batavia.${S("wold")}`],
+  w:["duit","kopi","buku"]},
+ {y:"1824",era:"British",e:"🎩",c:"#4361ee",h:"British masuk, Za'ba susun tatabahasa",
+  p:[`Melalui Perjanjian Inggeris-Belanda, Melaka diserahkan kepada British pada <b>1824</b>.${S("gulliver")} Kata <b>Inggeris</b> mula masuk, contohnya <i>botol</i> dan <i>tatu</i>.${S("wold")}`,
+     `Pada <b>1936</b>, Za'ba menerbitkan <i>Pelita Bahasa</i>, buku tatabahasa yang memodenkan bahasa Melayu.${S("gani")}`],
+  fun:`<b>Tatu</b> paling jauh perjalanannya: dari bahasa Polinesia di Pasifik (<i>tatau</i>), ke Inggeris <i>tattoo</i>, baru ke kita.${S("wold")}`,
+  w:["botol","tatu"]},
+ {y:"1956",era:"DBP ditubuhkan",e:"🏛️",c:"#7c4dff",h:"Lahirnya Dewan Bahasa dan Pustaka",
+  p:[`DBP ditubuhkan di Johor Bahru pada <b>22 Jun 1956</b>, asalnya dengan nama Balai Pustaka. Namanya ditukar kepada Dewan Bahasa dan Pustaka selepas Kongres Bahasa dan Persuratan Melayu III, September 1956.${S("utusan")}`],
+  w:[]},
+ {y:"1967",era:"Bahasa rasmi",e:"🇲🇾",c:"#22d3ee",h:"Bahasa Melayu jadi bahasa rasmi negara",
+  p:[`Perkara 152 Perlembagaan Persekutuan menetapkan bahasa Melayu sebagai bahasa kebangsaan. Parlimen meluluskan Rang Undang-Undang Bahasa Kebangsaan pada Mac 1967, dan bahasa Melayu diisytiharkan bahasa rasmi pada <b>1 September 1967</b>.${S("rtm")}`],
+  w:[]},
+ {y:"1972",era:"Ejaan baharu",e:"✍️",c:"#ff5fa2",h:"Satu ejaan untuk dua negara",
+  p:[`Malaysia dan Indonesia bersetuju dengan sistem ejaan Rumi yang sama, "berbeza nama, sama isi". Indonesia merasmikan ejaannya pada <b>1972</b>. Antara perubahan: <i>tj</i> jadi <i>c</i>, <i>dj</i> jadi <i>j</i> dan <i>oe</i> jadi <i>u</i>.${S("krida")}`],
+  w:[]},
+ {y:"2014",era:"Era digital",e:"🤳",c:"#c6f432",h:"Selfie, hashtag & tweet masuk Kamus Dewan",
+  p:[`Pada 2014, DBP mengumumkan kata seperti <i>selfie</i>, <i>hashtag</i> dan <i>tweet</i> akan dimasukkan ke dalam Kamus Dewan, kerana kamus merekod kata yang meluas digunakan orang ramai.${S("star")}`,
+     `Jadi bahasa kita masih bergerak. Kata baharu yang kau guna hari ni mungkin masuk kamus esok. ✨`],
+  w:[]}
+];
+
+/* ---------- hero morph ---------- */
+const MORPH=["kopi","kertas","pasar","tatu","buku","kunci","minggu","bahasa"];
+let mi=0, mTimers=[];
+function chainOf(w){
+  const st=w.c.length?w.c.map(c=>({l:c.l,w:c.w,m:c.m,r:c.r})):[{l:"Austronesia",w:"(asli)",m:"",r:"i"}];
+  return st;
+}
+function morph(){
+  mTimers.forEach(clearTimeout); mTimers=[];
+  const w=byW[MORPH[mi%MORPH.length]];
+  const st=chainOf(w);
+  let h=st.map(s=>`<div class="mstep"><span class="w">${esc(s.w)}</span><span class="l" style="background:${col(s.l)}">${esc(s.l)}</span></div>`).join('<div class="mstep"><span class="arrow">↓</span></div>');
+  h+=`<div class="mstep"><span class="arrow">↓</span></div><div class="mstep final"><span class="w">${w.e} ${esc(w.w)}</span></div>`;
+  $("#mSteps").innerHTML=h;
+  $("#mNote").textContent="Tekan kata akhir untuk passport penuh";
+  [...$("#mSteps").children].forEach((el,i)=>mTimers.push(setTimeout(()=>el.classList.add("show"),250+i*320)));
+  $("#mSteps").lastElementChild.style.cursor="pointer";
+  $("#mSteps").lastElementChild.onclick=()=>openPass(w.w);
+  mTimers.push(setTimeout(()=>{mi++;morph();},6500+st.length*600));
+}
+$("#mNext").onclick=()=>{mi++;morph();};
+
+/* ---------- story ---------- */
+function chip(word){const w=byW[word]; if(!w) return ""; return `<button class="wchip" data-w="${esc(w.w)}">${w.e} ${esc(w.w)} <small>${esc(w.o==="Austronesia"?"asli":w.o)}</small></button>`;}
+function renderStory(){
+  $("#chapters").innerHTML=CH.map((c,i)=>`<article class="chap" id="bab-${i}" data-i="${i}">
+    <span class="num" style="background:${c.c}">Bab ${i+1} · ${esc(c.era)}</span>
+    <span class="big">${c.e}</span>
+    <div class="when">${esc(c.y)}</div>
+    <h3>${esc(c.h)}</h3>
+    ${c.p.map(p=>`<p>${p}</p>`).join("")}
+    ${c.fun?`<div class="fun">${c.fun}</div>`:""}
+    ${c.w.length?`<div class="words">${c.w.map(chip).join("")}</div>`:""}
+  </article>`).join("");
+  $("#yDots").innerHTML=CH.map((c,i)=>`<a href="#bab-${i}" title="${esc(c.era)}"></a>`).join("");
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");setYear(+e.target.dataset.i);}}),{rootMargin:"-35% 0px -45% 0px"});
+  document.querySelectorAll(".chap").forEach(el=>io.observe(el));
+  const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("in");}),{threshold:.15});
+  document.querySelectorAll(".chap").forEach(el=>io2.observe(el));
+}
+function setYear(i){
+  const c=CH[i]; $("#yYear").textContent=c.y; $("#yYear").style.color=c.c==="#c6f432"?"#14102b":c.c; $("#yEra").textContent=`${c.e} ${c.era}`;
+  $("#yBar").style.width=((i+1)/CH.length*100)+"%";
+  document.querySelectorAll("#yDots a").forEach((a,j)=>a.classList.toggle("on",j<=i));
+}
+
+/* ---------- passport ---------- */
+function openPass(word){
+  const w=byW[word]; if(!w) return;
+  const st=w.c;
+  let stamps="";
+  if(!st.length){
+    stamps=`<div class="stamp"><div class="seal" style="border-color:#7aa300;color:#4d6600">AUSTRO-<br>NESIA<br>🏠</div><div class="info"><b>${esc(w.w)}</b><div>Kata asli. Diwarisi terus dari nenek moyang Austronesia, bukan dipinjam.</div></div></div>`;
+  } else {
+    const parts=[]; let seenImm=false;
+    st.forEach((s,i)=>{
+      const alt = s.r==="i" && seenImm;
+      if(s.r==="i") seenImm=true;
+      parts.push((i?`<div class="stamp-arrow" ${alt?'style="border-left-style:dashed"':""}></div>`:"")+
+       `<div class="stamp" style="animation-delay:${i*.35}s"><div class="seal" style="border-color:${col(s.l)};color:${col(s.l)}">${esc(s.l.toUpperCase())}</div>
+        <div class="info">${alt?'<div><b style="font-size:13px">atau terus dari</b></div>':""}<b>${esc(s.w)}</b><div>maksud asal: "${esc(s.m)}"</div></div></div>`);
+    });
+    parts.push(`<div class="stamp-arrow"></div><div class="stamp" style="animation-delay:${st.length*.35}s"><div class="seal" style="border-color:var(--violet);color:var(--violet)">TIBA DI<br>ALAM<br>MELAYU</div><div class="info"><b>${w.e} ${esc(w.w)}</b><div>${esc(AGE[w.a]||w.a)}</div></div></div>`);
+    stamps=parts.join("");
+  }
+  $("#pass").innerHTML=`<button class="x" aria-label="Tutup">✕</button>
+   <div class="ph"><span class="e">${w.e}</span><div><small>Passport Kata · KataKita</small><h3>${esc(w.w)}</h3></div></div>
+   <div class="body">
+    <div><span class="badge" style="background:${col(w.o)}">${esc(w.o==="Austronesia"?"Kata asli Austronesia":"Asal: "+w.o)}</span><span class="badge">${esc(AGE[w.a]||w.a)}</span><span class="badge">${esc(BOR[w.b]||"")}</span></div>
+    <div class="stamps">${stamps}</div>
+    <div class="note">Maksud (WOLD): "${esc(w.g)}". Sumber: <a href="https://wold.clld.org/word/${w.id}" target="_blank" rel="noopener">entri WOLD untuk kata ini ↗</a>${S("wold")}. Semak makna semasa di <a href="https://prpm.dbp.gov.my/Cari1?keyword=${encodeURIComponent(w.w)}" target="_blank" rel="noopener">PRPM DBP ↗</a></div>
+   </div>`;
+  $("#modal").classList.add("open");
+  $("#pass .x").onclick=closePass;
+  $("#pass").querySelectorAll(".sup").forEach(a=>a.addEventListener("click",closePass));
+}
+function closePass(){ $("#modal").classList.remove("open"); }
+$("#modal").addEventListener("click",e=>{if(e.target.id==="modal")closePass();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closePass();});
+document.addEventListener("click",e=>{const b=e.target.closest(".wchip,[data-pass]"); if(b) openPass(b.dataset.w||b.dataset.pass);});
+
+/* ---------- map ---------- */
+let map, pins={}, routes=[], SEL=null;
+const HOME=[2.19,102.25];
+function curve(a,b){
+  const pts=[], mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2, dx=b[1]-a[1], dy=b[0]-a[0];
+  const k=.22, cx=mx+dx*k, cy=my-dy*k;
+  for(let t=0;t<=1.001;t+=.04){pts.push([(1-t)*(1-t)*a[0]+2*(1-t)*t*cx+t*t*b[0],(1-t)*(1-t)*a[1]+2*(1-t)*t*cy+t*t*b[1]]);}
+  return pts;
+}
+function buildMap(){
+  if(!window.L){$("#map").innerHTML='<p style="padding:20px">Peta tak dapat dimuatkan.</p>';return;}
+  map=L.map("map",{scrollWheelZoom:false,worldCopyJump:true}).setView([20,60],2);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:8,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+  L.marker(HOME,{icon:L.divIcon({className:"",html:'<div class="home-pin">⚓</div>',iconSize:[28,28],iconAnchor:[14,14]})}).addTo(map).bindTooltip("Melaka, Alam Melayu");
+  Object.entries(LANG).forEach(([name,d])=>{
+    if(name!=="Austronesia"){
+      const r=L.polyline(curve(d.at,HOME),{color:d.c,weight:3,opacity:.75,className:"route"}).addTo(map);
+      routes.push([name,r]);
+    }
+    const m=L.marker(d.at,{icon:L.divIcon({className:"",html:`<div class="lang-pin" id="pin-${name.replace(/\W/g,'')}" style="background:${d.c}"></div>`,iconSize:[22,22],iconAnchor:[11,11]})}).addTo(map);
+    m.bindTooltip(`<span class="lang-label">${name}</span>`,{direction:"top",offset:[0,-10],permanent:false});
+    m.on("click",()=>selectLang(name,false));
+    pins[name]=m;
+  });
+}
+function renderPanel(){
+  if(!SEL){$("#panel").innerHTML=`<div class="empty"><div>🧭</div><p>Tekan mana-mana titik di peta, atau pilih bahasa di bawah.</p><div class="chips" style="justify-content:center">${Object.keys(LANG).map(l=>`<button class="chip" data-lang="${l}"><span class="sw" style="background:${col(l)}"></span>${l}</button>`).join("")}</div></div>`;return;}
+  const d=LANG[SEL], ws=WORDS.filter(w=>w.o===SEL);
+  $("#panel").innerHTML=`<h3><span class="chip" style="background:${d.c};padding:2px 10px">${SEL}</span></h3>
+   <div class="meta">Keluarga ${esc(d.fam)} · ${esc(d.home)} · ${ws.length} kata dalam KataKita</div>
+   <div class="words" style="display:flex;flex-wrap:wrap;gap:8px">${ws.map(w=>`<button class="wchip" data-w="${esc(w.w)}">${w.e} ${esc(w.w)}</button>`).join("")}</div>
+   <p style="font-size:13px;color:var(--soft);margin-top:14px">Tekan kata untuk buka passport.${S("wold")}</p>
+   <button class="chip" data-lang="" style="margin-top:6px">← Semua bahasa</button>`;
+}
+function selectLang(name,fly){
+  SEL=name||null;
+  Object.entries(pins).forEach(([n])=>{const el=document.getElementById("pin-"+n.replace(/\W/g,''));if(el)el.classList.toggle("sel",n===SEL);});
+  routes.forEach(([n,r])=>r.setStyle({opacity:!SEL||n===SEL?.8:.12,weight:n===SEL?5:3}));
+  if(SEL&&fly&&map) map.flyTo(LANG[SEL].at,3,{duration:.8});
+  renderPanel();
+  TSEL=SEL||TSEL; renderTree();
+}
+$("#panel").addEventListener("click",e=>{const b=e.target.closest("[data-lang]"); if(b) selectLang(b.dataset.lang,true);});
+
+/* ---------- tree ---------- */
+let TSEL="Sanskrit";
+const FAMS=["Austronesia","Indo-Eropah","Dravida","Afro-Asia","Sino-Tibet","Austroasia"];
+function renderTree(){
+  $("#treeChips").innerHTML=Object.keys(LANG).map(l=>`<button class="chip ${l===TSEL?"on":""}" data-tl="${l}"><span class="sw" style="background:${col(l)}"></span>${l} · ${WORDS.filter(w=>w.o===l).length}</button>`).join("");
+  const langs=Object.keys(LANG), ws=WORDS.filter(w=>w.o===TSEL);
+  const RH=34, n=Math.max(langs.length,ws.length,FAMS.length);
+  const H=n*RH+30, W=980;
+  const X=[20,190,400,640], BW=[150,170,180,160];
+  const yL={}; langs.forEach((l,i)=>yL[l]=20+i*(H-40)/(langs.length-1||1));
+  const yF={}; FAMS.forEach(f=>{const ls=langs.filter(l=>LANG[l].fam===f);yF[f]=ls.reduce((a,l)=>a+yL[l],0)/ls.length;});
+  const yR=H/2;
+  const node=(x,y,w,txt,fill,tc,attr="",bold)=>`<g class="node" ${attr}><rect x="${x}" y="${y-13}" width="${w}" height="26" rx="13" fill="${fill}"/><text x="${x+w/2}" y="${y+4.5}" text-anchor="middle" fill="${tc}" ${bold?'font-weight="800"':""}>${esc(txt)}</text></g>`;
+  const link=(x1,y1,x2,y2,c,o)=>`<path d="M${x1},${y1} C${(x1+x2)/2},${y1} ${(x1+x2)/2},${y2} ${x2},${y2}" stroke="${c}" opacity="${o}"/>`;
+  let h="";
+  FAMS.forEach(f=>{h+=link(X[0]+BW[0],yR,X[1],yF[f],"#14102b",.35);});
+  langs.forEach(l=>{h+=link(X[1]+BW[1],yF[LANG[l].fam],X[2],yL[l],col(l),l===TSEL?1:.35);});
+  const wy=i=>20+i*(ws.length>1?(H-40)/(ws.length-1):0)+(ws.length===1?yL[TSEL]-20:0);
+  ws.forEach((w,i)=>{h+=link(X[2]+BW[2],yL[TSEL],X[3],wy(i),col(TSEL),.8);});
+  h+=node(X[0],yR,BW[0],"🌳 Bahasa Melayu","#14102b","#c6f432","",true);
+  FAMS.forEach(f=>{h+=node(X[1],yF[f],BW[1],f,"#fff","#14102b");});
+  langs.forEach(l=>{const on=l===TSEL;h+=node(X[2],yL[l],BW[2],`${l} (${WORDS.filter(w=>w.o===l).length})`,on?col(l):"#fff","#14102b",`data-tl="${l}"`,on);});
+  ws.forEach((w,i)=>{h+=node(X[3],wy(i),BW[3],`${w.e} ${w.w}`,"#fffdf5","#14102b",`data-pass="${esc(w.w)}"`);});
+  const svg=$("#tree"); svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.setAttribute("height",H); svg.innerHTML=h;
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tl]"); if(b){TSEL=b.dataset.tl; renderTree();}});
+
+/* ---------- quiz ---------- */
+const QL=Object.keys(LANG);
+let Q=null, score=0, streak=0, best=+(localStorage.getItem("kk_best")||0), answered=false, recent=[];
+function newQ(){
+  let w; do{w=WORDS[Math.floor(Math.random()*WORDS.length)];}while(recent.includes(w.w));
+  recent.push(w.w); if(recent.length>15) recent.shift();
+  const opts=new Set([w.o]); while(opts.size<4) opts.add(QL[Math.floor(Math.random()*QL.length)]);
+  Q={w,opts:[...opts].sort(()=>Math.random()-.5)}; answered=false;
+  $("#qE").textContent=w.e; $("#qW").textContent=w.w; $("#qG").textContent=`maksud: ${w.g}`;
+  $("#qOpts").innerHTML=Q.opts.map(o=>`<button data-o="${o}">${o==="Austronesia"?"Asli (Austronesia)":o}</button>`).join("");
+  $("#qFb").innerHTML="Pilih satu jawapan. Lepas jawab, kami tunjuk passport kata tu.";
+}
+$("#qOpts").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b||answered) return; answered=true;
+  const ok=b.dataset.o===Q.w.o;
+  [...$("#qOpts").children].forEach(x=>{if(x.dataset.o===Q.w.o)x.classList.add("ok");});
+  if(ok){score++;streak++;best=Math.max(best,streak);localStorage.setItem("kk_best",best);}
+  else{b.classList.add("no");streak=0;}
+  $("#qScore").textContent=score; $("#qStreak").textContent=streak; $("#qBest").textContent=best;
+  const ch=Q.w.c.length?Q.w.c.map(c=>`${c.l} <i>${esc(c.w)}</i>`).join(" → ")+` → <b>${esc(Q.w.w)}</b>`:"kata asli Austronesia";
+  $("#qFb").innerHTML=(ok?["Padu! 🔥","Betul! 🎉","Power la 💯"][score%3]:"Alamak, bukan tu 😅")+`<br><span style="color:var(--soft)">${ch}</span><br><button class="chip" data-pass="${esc(Q.w.w)}" style="margin-top:8px">🛂 Buka passport</button>`;
+});
+$("#qNext").onclick=newQ;
+$("#qShare").onclick=()=>{
+  const t=`Aku dapat ${score} betul (streak terbaik ${best}🔥) dalam kuiz asal usul kata KataKita! Cuba kau: ${location.href.split("#")[0]}`;
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$("#qShare").textContent="✅ Dah salin!";setTimeout(()=>$("#qShare").textContent="📋 Salin skor untuk share",1800);}).catch(()=>prompt("Salin teks ni:",t));
+};
+
+/* ---------- sources ---------- */
+function renderSources(){
+  $("#srcList").innerHTML=SOURCES.map(s=>`<li id="src-${s.id}"><a href="${s.url}" target="_blank" rel="noopener"><b>${esc(s.t)}</b></a><br><span class="org">${esc(s.org)}</span></li>`).join("");
+}
+
+/* ---------- init ---------- */
+$("#sWords").textContent=WORDS.length;
+$("#sLangs").textContent=Object.keys(LANG).length-1;
+$("#qBest").textContent=best;
+renderStory(); renderSources(); buildMap(); renderPanel(); renderTree(); newQ(); morph();
+</script>
+</body>
+</html>
