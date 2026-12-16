@@ -458,7 +458,7 @@ function openPass(word){
       if(s.r==="i") seenImm=true;
       parts.push((i?`<div class="stamp-arrow" ${alt?'style="border-left-style:dashed"':""}></div>`:"")+
        `<div class="stamp" style="animation-delay:${i*.35}s"><div class="seal" style="border-color:${col(s.l)};color:${col(s.l)}">${esc(s.l.toUpperCase())}</div>
-        <div class="info">${alt?'<div><b style="font-size:13px">atau terus dari</b></div>':""}<b>${esc(s.w)}</b><div>maksud asal: "${esc(s.m)}"</div></div></div>`);
+        <div class="info">${alt?'<div><b style="font-size:13px">atau terus dari</b></div>':""}<b>${esc(s.w)}</b><div>maksud asal: <i>${esc(s.m)}</i></div></div></div>`);
     });
     parts.push(`<div class="stamp-arrow"></div><div class="stamp" style="animation-delay:${st.length*.35}s"><div class="seal" style="border-color:var(--violet);color:var(--violet)">TIBA DI<br>ALAM<br>MELAYU</div><div class="info"><b>${w.e} ${esc(w.w)}</b><div>${esc(AGE[w.a]||w.a)}</div></div></div>`);
     stamps=parts.join("");
